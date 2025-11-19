@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamek Kapitanowo | Strażnik Historii</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Montserrat:wght@300;400;500&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+
+    <!-- Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        premiumBlack: '#0a0a0a',
+                        premiumDark: '#121212',
+                        premiumGold: '#c6a87c',
+                        premiumGoldDim: '#8a7352',
+                        offWhite: '#e5e5e5'
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        montserrat: ['Montserrat', 'sans-serif'],
+                        playfair: ['Playfair Display', 'serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c6a87c;
+        }
+
+        /* Loader Styles */
+        .loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .loader-line-mask {
+            width: 200px;
+            height: 2px;
+            background: #1a1a1a;
+            overflow: hidden;
+            position: relative;
+            margin-top: 20px;
+        }
+        
+        .loader-line {
+            width: 100%;
+            height: 100%;
+            background: #c6a87c;
+            transform: translateX(-100%);
+        }
+
+        /* Utility classes for glassmorphism */
+        .glass-card {
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .text-stroke-gold {
+            -webkit-text-stroke: 1px rgba(198, 168, 124, 0.3);
+            color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-premiumGold selection:text-black">
+
+    <!-- PRELOADER -->
+    <div class="loader-overlay" id="preloader">
+        <h1 class="font-cinzel text-3xl md:text-5xl tracking-[0.2em] text-premiumGold uppercase">Kapitanowo</h1>
+        <p class="font-montserrat text-xs text-gray-500 mt-4 tracking-widest uppercase">Ładowanie Dziedzictwa</p>
+        <div class="loader-line-mask">
+            <div class="loader-line" id="loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-40 transition-all duration-500 py-6 border-b border-transparent">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <i data-lucide="castle" class="text-premiumGold w-8 h-8"></i>
+                <span class="font-cinzel text-xl font-bold tracking-widest text-white hidden md:block">Zamek Kapitanowo</span>
+            </div>
+            <div class="hidden md:flex gap-12 font-montserrat text-sm tracking-widest uppercase font-medium">
+                <a href="#history" class="hover:text-premiumGold transition-colors duration-300">Historia</a>
+                <a href="#experience" class="hover:text-premiumGold transition-colors duration-300">Zwiedzanie</a>
+                <a href="#stats" class="hover:text-premiumGold transition-colors duration-300">Komnaty</a>
+            </div>
+            <button class="border border-premiumGold/50 text-premiumGold px-6 py-2 font-cinzel text-sm uppercase tracking-widest hover:bg-premiumGold hover:text-black transition-all duration-300">
+                Rezerwuj
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION (Parallax) -->
+    <header class="relative h-screen w-full overflow-hidden flex items-center justify-center">
+        <!-- Parallax Background -->
+        <div class="absolute inset-0 z-0" id="hero-bg-wrapper">
+            <img 
+                src="pictures/carmon666_A_hyper-detailed_historically_accurate_14th-century_4ddba253-ad7d-4491-98fa-7809ee640444_0.png" 
+                alt="Dark Castle" 
+                class="w-full h-[120%] object-cover brightness-[0.4] opacity-90 transform -translate-y-10"
+            >
+            <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-[#0a0a0a]"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-5xl">
+            <p class="hero-anim font-playfair italic text-premiumGold text-lg md:text-2xl mb-4 tracking-wide opacity-0 translate-y-10">
+                Ścinawka Średnia, Dolny Śląsk
+            </p>
+            <h1 class="hero-anim font-cinzel text-5xl md:text-8xl lg:text-9xl font-bold text-white leading-none mb-6 opacity-0 translate-y-10 mix-blend-overlay">
+                STRAŻNIK<br>CZASU
+            </h1>
+            <p class="hero-anim font-montserrat text-gray-400 text-sm md:text-lg tracking-[0.3em] uppercase max-w-2xl mx-auto opacity-0 translate-y-10">
+                XIV-wieczny Donżon • Tajemnice Templariuszy • Nocne Zwiedzanie
+            </p>
+            
+            <div class="hero-anim mt-12 flex justify-center opacity-0 translate-y-10">
+                <div class="w-[1px] h-24 bg-gradient-to-b from-premiumGold to-transparent"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HISTORY SECTION (Dark Mode Reveal) -->
+    <section id="history" class="relative py-32 bg-premiumBlack overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Text Content -->
+                <div class="space-y-8 relative z-10">
+                    <div class="reveal-text">
+                        <h2 class="font-cinzel text-4xl md:text-6xl text-white mb-2">XIV WIEK</h2>
+                        <p class="font-playfair text-premiumGold text-2xl italic">Początek legendy</p>
+                    </div>
+                    <div class="w-20 h-[1px] bg-premiumGold/50 reveal-line"></div>
+                    <p class="font-montserrat text-gray-400 leading-relaxed text-lg reveal-text text-justify">
+                        Zamek Kapitanowo, położony malowniczo w Ścinawce Średniej, jest świadkiem historii sięgającym XIV wieku. 
+                        Jego budowę rozpoczął <strong class="text-white">Tammo II von Czechau</strong>, tworząc najpierw potężny donżon – wieżę obronną, 
+                        która przetrwała wieki. W XVI wieku zamek został rozbudowany w stylu renesansowym, zyskując unikalne malowidła ścienne 
+                        i bogate portale kamienne. Później przeszedł modyfikacje barokowe, stając się świadectwem różnych epok architektonicznych.
+                    </p>
+                    <p class="font-montserrat text-gray-400 leading-relaxed text-lg reveal-text text-justify">
+                        W XVII wieku, podczas wojny trzydziestoletniej, zamek został poważnie uszkodzony przez szwedzką artylerię. 
+                        Przez stulecia należał do różnych właścicieli, w tym starostów krajowych Hrabstwa Kłodzkiego. 
+                        Dziś, dzięki pasji obecnych właścicieli, ten ukryty klejnot Dolnego Śląska odsłania swoje sekrety przed odważnymi odkrywcami.
+                    </p>
+                    <div class="flex gap-4 pt-4 reveal-text">
+                        <div class="flex items-center gap-3">
+                            <div class="p-3 rounded-full border border-white/10 bg-white/5">
+                                <i data-lucide="scroll" class="text-premiumGold"></i>
+                            </div>
+                            <span class="font-cinzel text-sm text-gray-300">Archiwa Pruskie</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="p-3 rounded-full border border-white/10 bg-white/5">
+                                <i data-lucide="shield" class="text-premiumGold"></i>
+                            </div>
+                            <span class="font-cinzel text-sm text-gray-300">Herb Rodowy</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Reveal Wrapper -->
+                <div class="relative h-[600px] w-full image-reveal-wrapper overflow-hidden rounded-sm border border-white/5 group">
+                    <div class="absolute inset-0 bg-black/20 z-10 group-hover:bg-transparent transition-all duration-700"></div>
+                    <img 
+                        src="pictures/carmon666_A_hyper-realistic_historically_accurate_14th-centur_a12516ea-820c-4716-95fe-65937e351afd_2.png" 
+                        alt="Ancient Wall" 
+                        class="w-full h-full object-cover scale-125 transform transition-transform duration-[1.5s] ease-out image-reveal-target"
+                    >
+                    <!-- Decorative corners -->
+                    <div class="absolute top-4 left-4 w-8 h-8 border-t border-l border-premiumGold/50 z-20"></div>
+                    <div class="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-premiumGold/50 z-20"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMMERSIVE EXPERIENCE (Sticky Parallax - The "Apple" Style Section) -->
+    <!-- Wrapper is tall to allow scrolling "inside" the section -->
+    <section id="experience" class="relative h-[400vh] bg-premiumBlack">
+        
+        <!-- Sticky Background Container -->
+        <div class="sticky top-0 h-screen w-full overflow-hidden bg-black">
+            <!-- Background 1: Donżon/Tower -->
+            <div class="absolute inset-0 transition-opacity duration-1000 bg-img-layer opacity-100" id="bg-layer-1">
+                <img src="pictures/carmon666_A_hyper-detailed_historically_accurate_14th-century_0d0fa5bf-87b8-4918-9f27-0dbf5a8d8d3f_1.png" class="w-full h-full object-cover brightness-[0.35]" alt="Dungeon">
+            </div>
+            <!-- Background 2: Frescoes/Art -->
+            <div class="absolute inset-0 transition-opacity duration-1000 bg-img-layer opacity-0" id="bg-layer-2">
+                <img src="pictures/carmon666_A_hyper-detailed_historically_accurate_14th-century_4ddba253-ad7d-4491-98fa-7809ee640444_0.png" class="w-full h-full object-cover brightness-[0.3]" alt="Art">
+            </div>
+            <!-- Background 3: Night/Cellar -->
+            <div class="absolute inset-0 transition-opacity duration-1000 bg-img-layer opacity-0" id="bg-layer-3">
+                <img src="pictures/carmon666_A_hyper-realistic_historically_accurate_14th-centur_a12516ea-820c-4716-95fe-65937e351afd_2.png" class="w-full h-full object-cover brightness-[0.3]" alt="Wine Cellar">
+            </div>
+            
+            <!-- Grain Overlay -->
+            <div class="absolute inset-0 opacity-20 pointer-events-none mix-blend-overlay" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%221%22/%3E%3C/svg%3E');"></div>
+        </div>
+
+        <!-- Scrolling Content Container (Floats over the sticky bg) -->
+        <div class="absolute top-0 left-0 w-full z-20">
+            
+            <!-- Step 1: Donżon -->
+            <div class="h-screen w-full flex items-center justify-center lg:justify-end px-6 lg:px-24 trigger-step" data-bg="1">
+                <div class="glass-card p-8 md:p-12 max-w-xl w-full transform translate-y-10 opacity-0 content-card">
+                    <span class="text-premiumGold font-cinzel text-sm tracking-widest uppercase block mb-4">Poziom 1</span>
+                    <h3 class="text-4xl md:text-5xl font-cinzel text-white mb-6">Potężny Donżon</h3>
+                    <p class="font-montserrat text-gray-300 mb-8 leading-relaxed">
+                        Wyrusz w podróż do serca średniowiecznej fortecy. Odkryj najstarszą część zamku – potężny donżon, 
+                        pierwszą zbudowaną część fortecy, która przetrwała wojny i zniszczenia. Schodzisz tajemnymi schodami 
+                        do piwnicy ze studnią, gdzie temperatura i atmosfera przenoszą w czasy średniowiecza.
+                    </p>
+                    <ul class="space-y-4 font-montserrat text-sm text-gray-400">
+                        <li class="flex items-center gap-3"><i data-lucide="move-right" class="w-4 h-4 text-premiumGold"></i> Oryginalne mury z XIV wieku</li>
+                        <li class="flex items-center gap-3"><i data-lucide="move-right" class="w-4 h-4 text-premiumGold"></i> Tajemne schody i piwnica ze studnią</li>
+                        <li class="flex items-center gap-3"><i data-lucide="move-right" class="w-4 h-4 text-premiumGold"></i> Tajemnicze schowki i skarbce</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 2: Frescoes -->
+            <div class="h-screen w-full flex items-center justify-center lg:justify-start px-6 lg:px-24 trigger-step" data-bg="2">
+                <div class="glass-card p-8 md:p-12 max-w-xl w-full transform translate-y-10 opacity-0 content-card">
+                    <span class="text-premiumGold font-cinzel text-sm tracking-widest uppercase block mb-4">Poziom 2</span>
+                    <h3 class="text-4xl md:text-5xl font-cinzel text-white mb-6">Renesansowe Komnaty</h3>
+                    <p class="font-montserrat text-gray-300 mb-8 leading-relaxed">
+                        Gdy militarna surowość ustąpiła miejsca sztuce. Odkryj renesansowe i barokowe malowidła ścienne, 
+                        zachowane w komnatach zamku. Bogate portale kamienne, piece kaflowe z epoki średniowiecza i unikalne 
+                        detale architektoniczne opowiadają o dawnym przepychu i życiu szlacheckim.
+                    </p>
+                    <ul class="space-y-3 font-montserrat text-sm text-gray-400">
+                        <li class="flex items-center gap-3"><i data-lucide="move-right" class="w-4 h-4 text-premiumGold"></i> Renesansowe malowidła ścienne</li>
+                        <li class="flex items-center gap-3"><i data-lucide="move-right" class="w-4 h-4 text-premiumGold"></i> Bogate portale kamienne</li>
+                        <li class="flex items-center gap-3"><i data-lucide="move-right" class="w-4 h-4 text-premiumGold"></i> Średniowieczne piece kaflowe</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Step 3: Night Tour -->
+            <div class="h-screen w-full flex items-center justify-center px-6 trigger-step" data-bg="3">
+                <div class="glass-card p-8 md:p-16 max-w-3xl w-full text-center transform translate-y-10 opacity-0 content-card border-premiumGold/30">
+                    <div class="flex justify-center mb-6">
+                        <i data-lucide="users" class="w-12 h-12 text-premiumGold"></i>
+                    </div>
+                    <h3 class="text-4xl md:text-6xl font-cinzel text-white mb-6">Zwiedzanie z Pasją</h3>
+                    <p class="font-montserrat text-gray-300 mb-10 text-lg leading-relaxed">
+                        Zamek jest otwarty przez cały rok. Właściciele, którzy mieszkają w zamku, z ogromną pasją i wiedzą 
+                        oprowadzają gości po posiadłości, opowiadając fascynujące historie o czasach średniowiecznych. 
+                        Każde zwiedzanie to podróż w czasie – od tajemniczych schowków, przez czytanie kamieniarki, 
+                        aż po odkrywanie zamkowych skarbców. Zalecamy wcześniejszy kontakt telefoniczny w celu umówienia wizyty.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="tel:+48" class="inline-block bg-premiumGold text-black px-8 py-4 font-cinzel font-bold uppercase tracking-widest hover:bg-white transition-colors duration-300">
+                            Zadzwoń i umów wizytę
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spacer for smooth finish -->
+            <div class="h-[50vh]"></div>
+        </div>
+    </section>
+
+    <!-- STATISTICS / COUNTER SECTION -->
+    <section id="stats" class="py-32 bg-[#050505] border-t border-white/5 relative overflow-hidden">
+        <!-- Decorative huge number bg -->
+        <span class="absolute top-0 left-1/2 -translate-x-1/2 text-[20rem] font-cinzel font-bold text-white/0 text-stroke-gold opacity-10 select-none pointer-events-none">
+            1350
+        </span>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="flex flex-wrap justify-center gap-12 md:gap-24 text-center">
+                
+                <!-- Stat 1 -->
+                <div class="stat-item">
+                    <div class="text-5xl md:text-7xl font-cinzel font-bold text-white mb-2 flex justify-center items-baseline">
+                        <span class="counter" data-target="1350">1200</span>
+                    </div>
+                    <p class="font-montserrat text-premiumGold text-sm uppercase tracking-[0.2em]">Rok Założenia</p>
+                </div>
+
+                <!-- Stat 2 -->
+                <div class="stat-item">
+                    <div class="text-5xl md:text-7xl font-cinzel font-bold text-white mb-2 flex justify-center items-baseline">
+                        <span class="counter" data-target="35">0</span>
+                        <span class="text-3xl ml-1">+</span>
+                    </div>
+                    <p class="font-montserrat text-premiumGold text-sm uppercase tracking-[0.2em]">Komnat do odkrycia</p>
+                </div>
+
+                <!-- Stat 3 -->
+                <div class="stat-item">
+                    <div class="text-5xl md:text-7xl font-cinzel font-bold text-white mb-2 flex justify-center items-baseline">
+                        <span class="counter" data-target="100">0</span>
+                        <span class="text-3xl ml-1">%</span>
+                    </div>
+                    <p class="font-montserrat text-premiumGold text-sm uppercase tracking-[0.2em]">Autentyczności</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-16 border-t border-white/10">
+        <div class="container mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+            
+            <div class="text-center md:text-left">
+                <h4 class="font-cinzel text-2xl text-white mb-2">ZAMEK KAPITANOWO</h4>
+                <p class="font-montserrat text-gray-500 text-xs tracking-widest uppercase">ul. Marii Konopnickiej, Ścinawka Średnia</p>
+            </div>
+
+            <div class="flex gap-8">
+                <a href="#" class="group p-3 border border-white/10 rounded-full hover:border-premiumGold transition-colors">
+                    <i data-lucide="facebook" class="w-5 h-5 text-gray-400 group-hover:text-premiumGold"></i>
+                </a>
+                <a href="#" class="group p-3 border border-white/10 rounded-full hover:border-premiumGold transition-colors">
+                    <i data-lucide="instagram" class="w-5 h-5 text-gray-400 group-hover:text-premiumGold"></i>
+                </a>
+                <a href="#" class="group p-3 border border-white/10 rounded-full hover:border-premiumGold transition-colors">
+                    <i data-lucide="mail" class="w-5 h-5 text-gray-400 group-hover:text-premiumGold"></i>
+                </a>
+            </div>
+            
+            <div class="font-montserrat text-gray-600 text-xs">
+                &copy; 2024 Premium Design. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Register GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.addEventListener('load', () => {
+            // --- 1. PRELOADER ---
+            const tl = gsap.timeline();
+            
+            // Animate bar
+            tl.to("#loader-bar", {
+                duration: 1.5,
+                x: "0%",
+                ease: "power2.inOut"
+            })
+            // Fade out loader
+            .to("#preloader", {
+                duration: 0.8,
+                opacity: 0,
+                display: "none",
+                ease: "power2.inOut"
+            })
+            // Start Hero Animations
+            .to(".hero-anim", {
+                y: 0,
+                opacity: 1,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power3.out"
+            }, "-=0.4");
+
+            // --- 2. HERO PARALLAX ---
+            gsap.to("#hero-bg-wrapper img", {
+                yPercent: 30,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "header",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+
+            // --- 3. NAVBAR BLUR ---
+            const nav = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    nav.classList.add('bg-black/80', 'backdrop-blur-md', 'border-white/10', 'shadow-lg');
+                    nav.classList.remove('border-transparent', 'py-6');
+                    nav.classList.add('py-4');
+                } else {
+                    nav.classList.remove('bg-black/80', 'backdrop-blur-md', 'border-white/10', 'shadow-lg', 'py-4');
+                    nav.classList.add('border-transparent', 'py-6');
+                }
+            });
+
+            // --- 4. HISTORY SECTION REVEALS ---
+            // Text stagger
+            gsap.utils.toArray('.reveal-text').forEach(text => {
+                gsap.from(text, {
+                    scrollTrigger: {
+                        trigger: text,
+                        start: "top 85%",
+                    },
+                    y: 30,
+                    opacity: 0,
+                    duration: 1,
+                    ease: "power3.out"
+                });
+            });
+
+            // Image scale reveal
+            gsap.to(".image-reveal-target", {
+                scrollTrigger: {
+                    trigger: ".image-reveal-wrapper",
+                    start: "top 80%",
+                    end: "bottom top",
+                    scrub: 1
+                },
+                scale: 1, // Scales down from 125% to 100%
+                ease: "none"
+            });
+
+            // --- 5. STICKY PARALLAX ("Apple Style") ---
+            // Logic: We track the "trigger-step" divs. When they enter the center of the screen, we change the background opacity.
+            
+            const steps = gsap.utils.toArray('.trigger-step');
+            const bgs = [
+                document.getElementById('bg-layer-1'),
+                document.getElementById('bg-layer-2'),
+                document.getElementById('bg-layer-3')
+            ];
+
+            steps.forEach((step, index) => {
+                // Animate Content Card In
+                gsap.to(step.querySelector('.content-card'), {
+                    scrollTrigger: {
+                        trigger: step,
+                        start: "top center",
+                        end: "bottom center",
+                        toggleActions: "play reverse play reverse"
+                    },
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "power3.out"
+                });
+
+                // Handle Background Switches
+                ScrollTrigger.create({
+                    trigger: step,
+                    start: "top center", // When step top hits center
+                    end: "bottom center",
+                    onEnter: () => updateBackground(index),
+                    onEnterBack: () => updateBackground(index)
+                });
+            });
+
+            function updateBackground(activeIdx) {
+                bgs.forEach((bg, idx) => {
+                    if(idx === activeIdx) {
+                        gsap.to(bg, { opacity: 1, duration: 1, scale: 1.05 }); // subtle scale on active
+                    } else {
+                        gsap.to(bg, { opacity: 0, duration: 1, scale: 1 });
+                    }
+                });
+            }
+
+            // --- 6. COUNTERS ---
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                
+                ScrollTrigger.create({
+                    trigger: counter,
+                    start: "top 85%",
+                    once: true,
+                    onEnter: () => {
+                        gsap.to(counter, {
+                            innerHTML: target,
+                            duration: 2,
+                            snap: { innerHTML: 1 },
+                            ease: "power2.out"
+                        });
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
